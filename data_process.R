@@ -222,6 +222,26 @@ weather11 <- weather11 %>%
 weatherT10 <- rbind(weatherT9, weather11)
 
 
+########### end date Nov 30
+weather12 <- read.csv(paste0(dirData,"/z6-10463(z6-10463)-1796231686/z6-10463(z6-10463)-Configuration 1-1796231686.6092212.csv"),
+                      skip=3, header=FALSE)
+colnames(weather12) <- c("Date","SolRad","Precip","LightningAct","LightningDist","WindDir","WindSpeed",
+                         "GustSpeed","AirTemp","VaporPr","AtmosPr","XLevel","YLevel","MaxPrecip",
+                         "SensorTemp","VPD","SWC","SoilTemp", "EC", "BatPct","BatVolt","RefPr","LogTemp")
+
+dateF12 <- mdy_hms(weather12$Date)
+weather12$doy <- yday(dateF12)
+weather12$hour <- hour(dateF12)
+weather12$year <- year(dateF12)
+
+weather12 <- weather12 %>%
+  filter(doy > 127 )
+
+
+
+weatherT11 <- rbind(weatherT10, weather12)
+
+
 
 ############### Data flags:
 # create a precipitation flag:
@@ -232,7 +252,7 @@ weatherT10 <- rbind(weatherT9, weather11)
 # there is no accumulation of frozen precipitation. 
 
 # enter name of current data frame
-weatherToFlag <- weatherT10
+weatherToFlag <- weatherT11
 
 # freeze flag 
 freezeFlag <- rep(NA,7)
@@ -266,8 +286,8 @@ PFlag <- data.frame(col_names = c("PrecipFlag"),
                     col_units = c("Freeze = freezing warning, Debris= blocked bucket"))
 colInfo <- rbind(colMeta[1:3,], PFlag, colMeta[4:23,])
 
-write.csv(weatherOut, paste0(dirOut,"/v2.1/Atmos41_weather.csv"), row.names=FALSE)
-write.csv(colInfo, paste0(dirOut,"/v2.1/Atmos41_metadata_columns.csv"), row.names=FALSE)
+write.csv(weatherOut, paste0(dirOut,"/v2.2/Atmos41_weather.csv"), row.names=FALSE)
+write.csv(colInfo, paste0(dirOut,"/v2.2/Atmos41_metadata_columns.csv"), row.names=FALSE)
 
 
 weatherOut$dateF <-  mdy_hms(weatherOut$Date)
